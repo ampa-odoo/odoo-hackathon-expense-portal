@@ -16,6 +16,10 @@ import {
   Receipt, 
   TrendingUp, 
   CheckCircle 
+  People,
+  Receipt,
+  TrendingUp,
+  CheckCircle,
 } from '@mui/icons-material';
 import { useAuth } from '../hooks/useAuth';
 import UserManagement from '../components/admin/UserManagement';
@@ -25,7 +29,7 @@ const AdminDashboard = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState(0);
 
-  const handleTabChange = (event, newValue) => {
+  const handleTabChange = (newValue) => {
     setActiveTab(newValue);
   };
 
@@ -33,26 +37,30 @@ const AdminDashboard = () => {
     {
       title: 'Total Users',
       value: '150',
-      icon: <People sx={{ fontSize: 40, color: '#1976d2' }} />,
-      trend: '+5 this month'
+      icon: <People className="text-blue-500 w-10 h-10" />,
+      trend: '+5 this month',
+      color: 'bg-blue-100'
     },
     {
       title: 'Total Expenses',
       value: '$45,230',
-      icon: <Receipt sx={{ fontSize: 40, color: '#d32f2f' }} />,
-      trend: '+12% this month'
+      icon: <Receipt className="text-red-500 w-10 h-10" />,
+      trend: '+12% this month',
+      color: 'bg-red-100'
     },
     {
       title: 'Pending Approvals',
       value: '23',
-      icon: <CheckCircle sx={{ fontSize: 40, color: '#ed6c02' }} />,
-      trend: '5 urgent'
+      icon: <CheckCircle className="text-orange-500 w-10 h-10" />,
+      trend: '5 urgent',
+      color: 'bg-orange-100'
     },
     {
       title: 'Reports Generated',
       value: '87',
-      icon: <TrendingUp sx={{ fontSize: 40, color: '#2e7d32' }} />,
-      trend: '15 this week'
+      icon: <TrendingUp className="text-green-500 w-10 h-10" />,
+      trend: '15 this week',
+      color: 'bg-green-100'
     }
   ];
 
@@ -60,90 +68,60 @@ const AdminDashboard = () => {
     switch (activeTab) {
       case 0:
         return (
-          <Box sx={{ p: 3 }}>
-            <Typography variant="h4" fontWeight={600} sx={{ mb: 3 }}>
+          <div className="p-6 animate-fade-in">
+            <h1 className="text-2xl font-bold text-gray-800 mb-4">
               Admin Dashboard
-            </Typography>
-            
-            <Typography variant="h6" color="text.secondary" sx={{ mb: 4 }}>
+            </h1>
+            <p className="text-gray-600 mb-6">
               Welcome back, {user?.name}!
-            </Typography>
+            </p>
 
-            <Grid container spacing={3} sx={{ mb: 4 }}>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               {stats.map((stat, index) => (
-                <Grid item xs={12} sm={6} md={3} key={index}>
-                  <Card sx={{ borderRadius: 2 }}>
-                    <CardContent>
-                      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                        {stat.icon}
-                        <Box sx={{ ml: 2 }}>
-                          <Typography variant="h5" component="div" fontWeight={600}>
-                            {stat.value}
-                          </Typography>
-                          <Typography color="text.secondary">
-                            {stat.title}
-                          </Typography>
-                        </Box>
-                      </Box>
-                      <Typography variant="body2" color="text.secondary">
-                        {stat.trend}
-                      </Typography>
-                    </CardContent>
-                  </Card>
-                </Grid>
+                <div
+                  key={index}
+                  className={`p-6 rounded-xl shadow-sm ${stat.color} hover:shadow-md transition-all duration-300 transform hover:-translate-y-1`}
+                >
+                  <div className="flex items-center mb-4">
+                    {stat.icon}
+                    <div className="ml-4">
+                      <h3 className="text-xl font-semibold text-gray-800">
+                        {stat.value}
+                      </h3>
+                      <p className="text-gray-600">{stat.title}</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-gray-500">{stat.trend}</p>
+                </div>
               ))}
-            </Grid>
+            </div>
 
-            <Grid container spacing={3}>
-              <Grid item xs={12} md={6}>
-                <Card sx={{ borderRadius: 2 }}>
-                  <CardContent>
-                    <Typography variant="h6" gutterBottom fontWeight={600}>
-                      Recent Activity
-                    </Typography>
-                    <Box>
-                      <Typography variant="body2" sx={{ mb: 1 }}>
-                        • New expense submitted by John Doe - $250
-                      </Typography>
-                      <Typography variant="body2" sx={{ mb: 1 }}>
-                        • Manager approved expense for Jane Smith - $180
-                      </Typography>
-                      <Typography variant="body2" sx={{ mb: 1 }}>
-                        • New user registered: Mike Johnson
-                      </Typography>
-                      <Typography variant="body2">
-                        • Monthly report generated for Finance dept.
-                      </Typography>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                  Recent Activity
+                </h2>
+                <div className="space-y-3">
+                  <p className="text-gray-600">• New expense submitted by John Doe - $250</p>
+                  <p className="text-gray-600">• Manager approved expense for Jane Smith - $180</p>
+                  <p className="text-gray-600">• New user registered: Mike Johnson</p>
+                  <p className="text-gray-600">• Monthly report generated for Finance dept.</p>
+                </div>
+              </div>
               
-              <Grid item xs={12} md={6}>
-                <Card sx={{ borderRadius: 2 }}>
-                  <CardContent>
-                    <Typography variant="h6" gutterBottom fontWeight={600}>
-                      System Overview
-                    </Typography>
-                    <Box>
-                      <Typography variant="body2" sx={{ mb: 1 }}>
-                        • System uptime: 99.9%
-                      </Typography>
-                      <Typography variant="body2" sx={{ mb: 1 }}>
-                        • Active approval rules: 15
-                      </Typography>
-                      <Typography variant="body2" sx={{ mb: 1 }}>
-                        • Registered managers: 8
-                      </Typography>
-                      <Typography variant="body2">
-                        • Total departments: 5
-                      </Typography>
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-            </Grid>
-          </Box>
+              <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                  System Overview
+                </h2>
+                <div className="space-y-3">
+                  <p className="text-gray-600">• System uptime: 99.9%</p>
+                  <p className="text-gray-600">• Active approval rules: 15</p>
+                  <p className="text-gray-600">• Registered managers: 8</p>
+                  <p className="text-gray-600">• Total departments: 5</p>
+                </div>
+              </div>
+            </div>
+          </div>
         );
       case 1:
         return <UserManagement />;
@@ -155,77 +133,45 @@ const AdminDashboard = () => {
   };
 
   return (
-    <Box sx={{ width: '100%', minHeight: '100vh', bgcolor: 'background.default' }}>
+    <div className="min-h-screen bg-gray-50">
       {/* Top Navigation Bar */}
-      <AppBar 
-        position="static" 
-        elevation={0}
-        sx={{ 
-          bgcolor: 'background.paper',
-          borderBottom: 1,
-          borderColor: 'divider'
-        }}
-      >
-        <Toolbar>
-          <Typography 
-            variant="h6" 
-            component="div" 
-            sx={{ 
-              flexGrow: 1, 
-              color: 'text.primary',
-              fontWeight: 600 
-            }}
-          >
+      <div className="bg-white shadow-sm sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+          <h1 className="text-xl font-bold text-gray-800">
             Expense Tracker Admin
-          </Typography>
-          <Typography 
-            variant="body2" 
-            sx={{ 
-              color: 'text.secondary',
-              mr: 2 
-            }}
-          >
+          </h1>
+          <p className="text-gray-600">
             Welcome, {user?.name}
-          </Typography>
-        </Toolbar>
-      </AppBar>
+          </p>
+        </div>
+      </div>
 
       {/* Tab Navigation */}
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
-        <Tabs 
-          value={activeTab} 
-          onChange={handleTabChange} 
-          sx={{ px: 2 }}
-          indicatorColor="primary"
-          textColor="primary"
-        >
-          <Tab 
-            label="Dashboard" 
-            sx={{ 
-              textTransform: 'none',
-              fontWeight: 500
-            }} 
-          />
-          <Tab 
-            label="User Management" 
-            sx={{ 
-              textTransform: 'none',
-              fontWeight: 500
-            }} 
-          />
-          <Tab 
-            label="Approval Rules" 
-            sx={{ 
-              textTransform: 'none',
-              fontWeight: 500
-            }} 
-          />
-        </Tabs>
-      </Box>
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex space-x-8">
+            {['Dashboard', 'User Management', 'Approval Rules'].map((label, index) => (
+              <button
+                key={index}
+                onClick={() => handleTabChange(index)}
+                className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
+                  activeTab === index
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* Tab Content */}
-      {renderTabContent()}
-    </Box>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {renderTabContent()}
+      </div>
+    </div>
   );
 };
 
