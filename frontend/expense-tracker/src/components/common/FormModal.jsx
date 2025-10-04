@@ -34,9 +34,11 @@ const FormModal = ({
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
-    setFormData(initialData);
-    setErrors({});
-  }, [initialData, open]);
+    if (open) {
+      setFormData(initialData);
+      setErrors({});
+    }
+  }, [open]);
 
   const handleChange = (fieldId, value) => {
     setFormData(prev => ({

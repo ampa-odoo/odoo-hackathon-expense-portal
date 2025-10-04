@@ -24,26 +24,19 @@ import {
 import {
   Edit as EditIcon,
   Delete as DeleteIcon,
+  Send as SendIcon,
   Description as DescriptionIcon,
   KeyboardArrowUp as ArrowUpIcon,
   KeyboardArrowDown as ArrowDownIcon
 } from '@mui/icons-material';
 import StatusBadge from '../../components/StatusBadge';
 
-/**
- * ExpenseTable Component using Material-UI
- * 
- * Features:
- * - Material-UI Table with responsive design
- * - Color-coded status badges
- * - Edit/Delete actions for Draft items
- * - Mobile-friendly card layout
- * - Sorting and filtering
- */
-const ExpenseTable = ({ 
-  expenses, 
-  onEditExpense, 
-  onDeleteExpense 
+
+const ExpenseTable = ({
+  expenses,
+  onEditExpense,
+  onDeleteExpense,
+  onSubmitExpense
 }) => {
   const [sortField, setSortField] = useState('date');
   const [sortDirection, setSortDirection] = useState('desc');
@@ -68,7 +61,7 @@ const ExpenseTable = ({
     .sort((a, b) => {
       let aValue = a[sortField];
       let bValue = b[sortField];
-      
+
       // Handle different data types
       if (sortField === 'amount') {
         aValue = parseFloat(aValue);
@@ -80,7 +73,7 @@ const ExpenseTable = ({
         aValue = aValue?.toString().toLowerCase() || '';
         bValue = bValue?.toString().toLowerCase() || '';
       }
-      
+
       if (sortDirection === 'asc') {
         return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
       } else {
@@ -138,7 +131,7 @@ const ExpenseTable = ({
                 <Typography variant="subtitle2" gutterBottom>
                   {expense.title}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ 
+                <Typography variant="caption" color="text.secondary" sx={{
                   display: '-webkit-box',
                   overflow: 'hidden',
                   WebkitBoxOrient: 'vertical',
@@ -149,7 +142,7 @@ const ExpenseTable = ({
               </Box>
               <StatusBadge status={expense.status} />
             </Box>
-            
+
             <Grid container spacing={1} sx={{ mb: 2 }}>
               <Grid item xs={6}>
                 <Typography variant="caption" color="text.secondary">
@@ -176,9 +169,18 @@ const ExpenseTable = ({
                 </Typography>
               </Grid>
             </Grid>
-            
-            {expense.status === 'Draft' && (
+
+            {expense.status === 'DRAFT' && (  // Change Draft to DRAFT
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, pt: 1, borderTop: 1, borderColor: 'divider' }}>
+                <Tooltip title="Submit for approval">
+                  <IconButton
+                    size="small"
+                    onClick={() => onSubmitExpense(expense.id)}
+                    color="success"
+                  >
+                    <SendIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
                 <Tooltip title="Edit expense">
                   <IconButton
                     size="small"
@@ -261,8 +263,8 @@ const ExpenseTable = ({
         </TableHead>
         <TableBody>
           {filteredAndSortedExpenses.map((expense) => (
-            <TableRow 
-              key={expense.id} 
+            <TableRow
+              key={expense.id}
               hover
               sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
             >
@@ -271,10 +273,10 @@ const ExpenseTable = ({
                   <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
                     {expense.title}
                   </Typography>
-                  <Typography 
-                    variant="caption" 
+                  <Typography
+                    variant="caption"
                     color="text.secondary"
-                    sx={{ 
+                    sx={{
                       display: '-webkit-box',
                       overflow: 'hidden',
                       WebkitBoxOrient: 'vertical',
@@ -287,9 +289,9 @@ const ExpenseTable = ({
                 </Box>
               </TableCell>
               <TableCell>
-                <Chip 
-                  label={expense.category} 
-                  size="small" 
+                <Chip
+                  label={expense.category}
+                  size="small"
                   variant="outlined"
                   color="primary"
                 />
@@ -308,8 +310,17 @@ const ExpenseTable = ({
                 <StatusBadge status={expense.status} />
               </TableCell>
               <TableCell align="right">
-                {expense.status === 'Draft' ? (
+                {expense.status === 'DRAFT' ? (  // Change Draft to DRAFT
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+                    <Tooltip title="Submit for approval">
+                      <IconButton
+                        size="small"
+                        onClick={() => onSubmitExpense(expense.id)}
+                        color="success"
+                      >
+                        <SendIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
                     <Tooltip title="Edit expense">
                       <IconButton
                         size="small"
@@ -349,8 +360,8 @@ const ExpenseTable = ({
   return (
     <Box sx={{ space: 2 }}>
       {/* Filters */}
-      <Box sx={{ 
-        display: 'flex', 
+      <Box sx={{
+        display: 'flex',
         flexDirection: { xs: 'column', sm: 'row' },
         alignItems: { sm: 'center' },
         justifyContent: 'space-between',
@@ -365,13 +376,13 @@ const ExpenseTable = ({
             onChange={(e) => setFilterStatus(e.target.value)}
           >
             <MenuItem value="all">All Statuses</MenuItem>
-            <MenuItem value="Draft">Draft</MenuItem>
-            <MenuItem value="Waiting Approval">Waiting Approval</MenuItem>
-            <MenuItem value="Approved">Approved</MenuItem>
-            <MenuItem value="Rejected">Rejected</MenuItem>
+            <MenuItem value="DRAFT">Draft</MenuItem>
+            <MenuItem value="SUBMITTED">Submitted</MenuItem>
+            <MenuItem value="APPROVED">Approved</MenuItem>
+            <MenuItem value="REJECTED">Rejected</MenuItem>
           </Select>
         </FormControl>
-        
+
         <Typography variant="body2" color="text.secondary">
           Showing {filteredAndSortedExpenses.length} of {expenses.length} expenses
         </Typography>

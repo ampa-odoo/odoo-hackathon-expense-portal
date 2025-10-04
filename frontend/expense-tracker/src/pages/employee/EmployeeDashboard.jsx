@@ -17,6 +17,7 @@ import {
   Receipt as ReceiptIcon,
   AttachMoney as MoneyIcon,
   Schedule as ScheduleIcon,
+  Send as SendIcon,
   CheckCircle as CheckCircleIcon
 } from '@mui/icons-material';
 import { useAuth } from '../../hooks/useAuth';
@@ -24,12 +25,13 @@ import Modal from '../../components/Modal';
 import ExpenseForm from './ExpenseForm';
 import ExpenseTable from './ExpenseTable';
 import StatusBadge from '../../components/StatusBadge';
-import { mockExpenses } from '../../utils/mockExpenses';
+import * as expenseService from '../../services/expenseService';
 
 /**
  * EmployeeDashboard Component using Material-UI
  * 
  * Main dashboard for employees to manage their expenses
+{{ ... }}
  * 
  * Features:
  * - View all submitted expenses
@@ -51,11 +53,11 @@ const EmployeeDashboard = () => {
     const loadExpenses = async () => {
       try {
         setLoading(true);
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 500));
-        setExpenses(mockExpenses);
+        const response = await expenseService.getMyExpenses();
+        setExpenses(response.expenses || []);
       } catch (error) {
         console.error('Error loading expenses:', error);
+        setExpenses([]);
       } finally {
         setLoading(false);
       }
@@ -72,11 +74,11 @@ const EmployeeDashboard = () => {
   // Calculate dashboard statistics
   const stats = React.useMemo(() => {
     const totalExpenses = expenses.length;
-    const totalAmount = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-    const approvedCount = expenses.filter(e => e.status === 'Approved').length;
-    const pendingCount = expenses.filter(e => e.status === 'Waiting Approval').length;
-    const draftCount = expenses.filter(e => e.status === 'Draft').length;
-    const rejectedCount = expenses.filter(e => e.status === 'Rejected').length;
+    const totalAmount = expenses.reduce((sum, expense) => sum + parseFloat(expense.amount || 0), 0);
+    const approvedCount = expenses.filter(e => e.status === 'APPROVED').length;
+    const pendingCount = expenses.filter(e => e.status === 'SUBMITTED').length;
+    const draftCount = expenses.filter(e => e.status === 'DRAFT').length;
+    const rejectedCount = expenses.filter(e => e.status === 'REJECTED').length;
 
     return {
       totalExpenses,
@@ -93,16 +95,19 @@ const EmployeeDashboard = () => {
     try {
       console.log('Adding new expense:', newExpense);
       
-      // Add to state (simulating API call)
-      setExpenses(prev => [newExpense, ...prev]);
+      // Call API to create expense
+      const response = await expenseService.createExpense(newExpense);
+      
+      // Add to state
+      setExpenses(prev => [response.expense, ...prev]);
       
       // Close modal
       setIsAddModalOpen(false);
       
-      // Show success message (you can implement toast notifications here)
       console.log('Expense added successfully');
     } catch (error) {
       console.error('Error adding expense:', error);
+      alert('Failed to add expense. Please try again.');
     }
   };
 
@@ -117,10 +122,13 @@ const EmployeeDashboard = () => {
     try {
       console.log('Updating expense:', updatedExpense);
       
-      // Update in state (simulating API call)
+      // Call API to update expense
+      const response = await expenseService.updateExpense(updatedExpense.id, updatedExpense);
+      
+      // Update in state
       setExpenses(prev => 
         prev.map(expense => 
-          expense.id === updatedExpense.id ? updatedExpense : expense
+          expense.id === updatedExpense.id ? response.expense : expense
         )
       );
       
@@ -131,20 +139,53 @@ const EmployeeDashboard = () => {
       console.log('Expense updated successfully');
     } catch (error) {
       console.error('Error updating expense:', error);
+      alert('Failed to update expense. Please try again.');
     }
   };
 
   // Handle deleting expense
   const handleDeleteExpense = async (expenseId) => {
     try {
+      if (!window.confirm('Are you sure you want to delete this expense?')) {
+        return;
+      }
+      
       console.log('Deleting expense:', expenseId);
       
-      // Remove from state (simulating API call)
+      // Call API to delete expense
+      await expenseService.deleteExpense(expenseId);
+      
+      // Remove from state
       setExpenses(prev => prev.filter(expense => expense.id !== expenseId));
       
       console.log('Expense deleted successfully');
     } catch (error) {
       console.error('Error deleting expense:', error);
+      alert('Failed to delete expense. Please try again.');
+    }
+  };
+
+  // Handle submitting expense for approval
+  const handleSubmitExpense = async (expenseId) => {
+    try {
+      if (!window.confirm('Submit this expense for manager approval?')) {
+        return;
+      }
+      
+      console.log('Submitting expense for approval:', expenseId);
+      
+      // Call API to submit expense
+      await expenseService.submitExpense(expenseId);
+      
+      // Reload expenses to get updated status
+      const response = await expenseService.getMyExpenses();
+      setExpenses(response.expenses || []);
+      
+      alert('Expense submitted for approval successfully!');
+      console.log('Expense submitted successfully');
+    } catch (error) {
+      console.error('Error submitting expense:', error);
+      alert(error.response?.data?.error || 'Failed to submit expense. Please try again.');
     }
   };
 
@@ -280,6 +321,7 @@ const EmployeeDashboard = () => {
                   </CardContent>
                 </Card>
               </Grid>
+              
             );
           })}
         </Grid>
@@ -331,6 +373,7 @@ const EmployeeDashboard = () => {
               expenses={expenses}
               onEditExpense={handleEditExpense}
               onDeleteExpense={handleDeleteExpense}
+              onSubmitExpense={handleSubmitExpense}
             />
           </CardContent>
         </Card>

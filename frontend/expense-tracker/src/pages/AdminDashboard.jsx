@@ -1,5 +1,21 @@
 import React, { useState } from 'react';
 import {
+  Box,
+  Typography,
+  Paper,
+  Grid,
+  Card,
+  CardContent,
+  Tabs,
+  Tab,
+  AppBar,
+  Toolbar
+} from '@mui/material';
+import { 
+  People,
+  Receipt, 
+  TrendingUp, 
+  CheckCircle 
   People,
   Receipt,
   TrendingUp,

@@ -17,7 +17,7 @@ import {
 } from '@mui/icons-material';
 import Table from '../common/Table';
 import FormModal from '../common/FormModal';
-import { mockManagers, mockDepartments, mockRoles, apiSimulation } from '../../data/mockData';
+import * as userService from '../../services/userService';
 
 const UserManagement = () => {
   const [users, setUsers] = useState([]);
@@ -29,21 +29,33 @@ const UserManagement = () => {
 
   // Load users on component mount
   useEffect(() => {
-    const loadUsersData = async () => {
-      try {
-        setLoading(true);
-        const usersData = await apiSimulation.getUsers();
-        setUsers(usersData);
-      } catch (err) {
-        console.error('Failed to load users:', err);
-        showNotification('Failed to load users', 'error');
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    loadUsersData();
+    loadUsers();
   }, []);
+
+  const loadUsers = async () => {
+    try {
+      setLoading(true);
+      const response = await userService.getAllUsers();
+      // Transform backend data to match table format
+      const transformedUsers = response.users.map(user => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isActive: user.isActive,
+        createdAt: user.createdAt,
+        managers: user.managers || [],
+        managedEmployees: user.managedEmployees || []
+      }));
+      setUsers(transformedUsers);
+    } catch (err) {
+      console.error('Failed to load users:', err);
+      const errorMsg = err.response?.data?.error || 'Failed to load users';
+      showNotification(errorMsg, 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const showNotification = (message, severity = 'success') => {
     setNotification({ open: true, message, severity });
@@ -51,30 +63,30 @@ const UserManagement = () => {
 
   const handleAddUser = async (userData) => {
     try {
-      const newUser = await apiSimulation.addUser(userData);
-      setUsers(prev => [...prev, newUser]);
-      showNotification('User added successfully');
+      const response = await userService.createUser(userData);
+      showNotification(response.message || 'User added successfully');
       setShowAddUserModal(false);
+      // Reload users to get updated list
+      await loadUsers();
     } catch (err) {
       console.error('Failed to add user:', err);
-      showNotification('Failed to add user', 'error');
+      const errorMsg = err.response?.data?.error || 'Failed to add user';
+      showNotification(errorMsg, 'error');
     }
   };
 
   const handleAssignManager = async (managerData) => {
     try {
-      const updatedUser = await apiSimulation.assignManager(selectedUser.id, managerData.managerId);
-      if (updatedUser) {
-        setUsers(prev => prev.map(user => 
-          user.id === selectedUser.id ? updatedUser : user
-        ));
-        showNotification('Manager assigned successfully');
-        setShowAssignManagerModal(false);
-        setSelectedUser(null);
-      }
+      const response = await userService.assignManager(selectedUser.id, managerData.managerId);
+      showNotification(response.message || 'Manager assigned successfully');
+      setShowAssignManagerModal(false);
+      setSelectedUser(null);
+      // Reload users to get updated relationships
+      await loadUsers();
     } catch (err) {
       console.error('Failed to assign manager:', err);
-      showNotification('Failed to assign manager', 'error');
+      const errorMsg = err.response?.data?.error || 'Failed to assign manager';
+      showNotification(errorMsg, 'error');
     }
   };
 
@@ -102,30 +114,28 @@ const UserManagement = () => {
       render: (value) => (
         <Chip 
           label={value} 
-          color={value === 'admin' ? 'primary' : value === 'manager' ? 'secondary' : 'default'}
+          color={value === 'ADMIN' ? 'primary' : value === 'MANAGER' ? 'secondary' : 'default'}
           size="small"
         />
       )
     },
     {
-      id: 'department',
-      label: 'Department',
-      minWidth: 120
-    },
-    {
-      id: 'manager',
+      id: 'managers',
       label: 'Manager',
       minWidth: 150,
-      render: (value) => value || 'No Manager'
+      render: (value) => {
+        if (!value || value.length === 0) return 'No Manager';
+        return value.map(m => m.manager.name).join(', ');
+      }
     },
     {
-      id: 'status',
+      id: 'isActive',
       label: 'Status',
       minWidth: 100,
       render: (value) => (
         <Chip 
-          label={value} 
-          color={value === 'active' ? 'success' : 'default'}
+          label={value ? 'Active' : 'Inactive'} 
+          color={value ? 'success' : 'default'}
           size="small"
         />
       )
@@ -154,44 +164,45 @@ const UserManagement = () => {
   // Form fields for adding new user
   const addUserFields = [
     {
-      name: 'name',
+      id: 'name',
       label: 'Full Name',
       type: 'text',
       required: true
     },
     {
-      name: 'email',
+      id: 'email',
       label: 'Email Address',
       type: 'email',
       required: true
     },
     {
-      name: 'role',
+      id: 'role',
       label: 'Role',
       type: 'select',
       required: true,
-      options: mockRoles.map(role => ({ value: role, label: role }))
-    },
-    {
-      name: 'department',
-      label: 'Department',
-      type: 'select',
-      required: true,
-      options: mockDepartments.map(dept => ({ value: dept, label: dept }))
+      options: [
+        { value: 'ADMIN', label: 'Admin' },
+        { value: 'MANAGER', label: 'Manager' },
+        { value: 'EMPLOYEE', label: 'Employee' }
+      ]
     }
   ];
 
-  // Form fields for assigning manager
+  // Form fields for assigning manager - filter to show only managers and admins
+  const managerOptions = users
+    .filter(u => (u.role === 'MANAGER' || u.role === 'ADMIN') && u.id !== selectedUser?.id)
+    .map(manager => ({
+      value: manager.id,
+      label: `${manager.name} (${manager.role})`
+    }));
+
   const assignManagerFields = [
     {
-      name: 'managerId',
+      id: 'managerId',
       label: 'Select Manager',
       type: 'select',
       required: true,
-      options: mockManagers.map(manager => ({ 
-        value: manager.id, 
-        label: `${manager.name} (${manager.role})` 
-      }))
+      options: managerOptions
     }
   ];
 
@@ -235,7 +246,7 @@ const UserManagement = () => {
         title="Add New User"
         fields={addUserFields}
         onSubmit={handleAddUser}
-        submitText="Add User"
+        submitLabel="Add User"
       />
 
       {/* Assign Manager Modal */}
@@ -248,7 +259,7 @@ const UserManagement = () => {
         title={`Assign Manager to ${selectedUser?.name}`}
         fields={assignManagerFields}
         onSubmit={handleAssignManager}
-        submitText="Assign Manager"
+        submitLabel="Assign Manager"
       />
 
       {/* Notification Snackbar */}

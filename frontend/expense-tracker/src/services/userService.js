@@ -2,107 +2,43 @@ import api from '../utils/api';
 
 /**
  * User Management Service
- * Handles all user management API calls (Admin only)
+ * Handles all user-related API calls for admin functionality
  */
 
-/**
- * Get all users in the company
- * @returns {Promise} - { users }
- */
+// Get all users in the company
 export const getAllUsers = async () => {
-  try {
-    const response = await api.get('/users');
-    return {
-      success: true,
-      data: response.data.users
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.error || error.message || 'Failed to fetch users'
-    };
-  }
+  const response = await api.get('/admin/users');
+  return response.data;
 };
 
-/**
- * Create a new user
- * @param {Object} userData - { name, email, role, managerId? }
- * @returns {Promise} - { user }
- */
+// Create a new user (admin only)
 export const createUser = async (userData) => {
-  try {
-    const response = await api.post('/users', userData);
-    return {
-      success: true,
-      data: response.data.user
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.error || error.message || 'Failed to create user'
-    };
-  }
+  const response = await api.post('/admin/users', userData);
+  return response.data;
 };
 
-/**
- * Change user role
- * @param {string} userId - User ID
- * @param {string} role - New role (ADMIN, MANAGER, EMPLOYEE)
- * @returns {Promise} - { user }
- */
+// Change user role (admin only)
 export const changeUserRole = async (userId, role) => {
-  try {
-    const response = await api.put(`/users/${userId}/role`, { role });
-    return {
-      success: true,
-      data: response.data.user
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.error || error.message || 'Failed to change user role'
-    };
-  }
+  const response = await api.put(`/admin/users/${userId}/role`, { role });
+  return response.data;
 };
 
-/**
- * Assign manager to user
- * @param {string} userId - User ID
- * @param {string} managerId - Manager ID
- * @returns {Promise} - { message }
- */
-export const assignManager = async (userId, managerId) => {
-  try {
-    const response = await api.post(`/users/${userId}/manager`, { managerId });
-    return {
-      success: true,
-      data: response.data
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.error || error.message || 'Failed to assign manager'
-    };
-  }
+// Assign manager to employee
+export const assignManager = async (employeeId, managerId) => {
+  const response = await api.post(`/admin/users/${employeeId}/manager`, { managerId });
+  return response.data;
 };
 
-/**
- * Remove manager from user
- * @param {string} userId - User ID
- * @param {string} managerId - Manager ID
- * @returns {Promise} - { message }
- */
-export const removeManager = async (userId, managerId) => {
-  try {
-    const response = await api.delete(`/users/${userId}/manager/${managerId}`);
-    return {
-      success: true,
-      data: response.data
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.error || error.message || 'Failed to remove manager'
-    };
-  }
+// Remove manager from employee
+export const removeManager = async (employeeId, managerId) => {
+  const response = await api.delete(`/admin/users/${employeeId}/manager/${managerId}`);
+  return response.data;
+};
+
+export default {
+  getAllUsers,
+  createUser,
+  changeUserRole,
+  assignManager,
+  removeManager
 };

@@ -1,69 +1,39 @@
 import api from '../utils/api';
 
 /**
- * Approval Service
- * Handles all approval-related API calls
+ * Get all pending approvals for the logged-in manager
  */
-
-/**
- * Get pending approvals for current user
- * @returns {Promise} - { approvals }
- */
-export const getPendingApprovals = async () => {
-  try {
-    const response = await api.get('/approvals');
-    return {
-      success: true,
-      data: response.data.approvals
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.error || error.message || 'Failed to fetch pending approvals'
-    };
-  }
+export const getMyPendingApprovals = async () => {
+  const response = await api.get('/approvals');
+  return response.data;
 };
 
 /**
- * Get approval history for current user
- * @returns {Promise} - { approvals }
+ * Get approval history for the logged-in manager
  */
-export const getApprovalHistory = async () => {
-  try {
-    const response = await api.get('/approvals/history');
-    return {
-      success: true,
-      data: response.data.approvals
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.error || error.message || 'Failed to fetch approval history'
-    };
-  }
+export const getMyApprovalHistory = async () => {
+  const response = await api.get('/approvals/history');
+  return response.data;
 };
 
 /**
- * Approve or reject an expense
- * @param {string} expenseId - Expense ID
- * @param {string} action - 'approve' or 'reject'
- * @param {string} comments - Optional comments
- * @returns {Promise} - { approval }
+ * Approve an expense
  */
-export const approveOrRejectExpense = async (expenseId, action, comments = '') => {
-  try {
-    const response = await api.put(`/approvals/${expenseId}`, {
-      action,
-      comments
-    });
-    return {
-      success: true,
-      data: response.data.approval
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.response?.data?.error || error.message || `Failed to ${action} expense`
-    };
-  }
+export const approveExpense = async (expenseId, comments = '') => {
+  const response = await api.put(`/approvals/${expenseId}`, {
+    action: 'approve',
+    comments
+  });
+  return response.data;
+};
+
+/**
+ * Reject an expense
+ */
+export const rejectExpense = async (expenseId, comments) => {
+  const response = await api.put(`/approvals/${expenseId}`, {
+    action: 'reject',
+    comments
+  });
+  return response.data;
 };
