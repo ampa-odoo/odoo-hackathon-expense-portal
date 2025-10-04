@@ -9,7 +9,7 @@
 
 # 🏷️ Project Info
 
-- **Team Name:** [Your Team Name]  
+- **Team Name:** Team Dotenv  
 - **Team Members:** Nevil Sequeira, Harsh Jingar, Raj Patel, Shrey Shukla  
 - **Problem Statement:** Expense Management System 
 - **Reviewer Name:** Aman Patel |  | [@ampa-odoo](https://github.com/ampa-odoo) |
