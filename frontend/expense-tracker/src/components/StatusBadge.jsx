@@ -21,9 +21,19 @@ import {
 const StatusBadge = ({ status, size = 'medium' }) => {
   // Define status configurations
   const statusConfig = {
+    'APPROVED': {
+      color: 'success',
+      icon: <ApprovedIcon />,
+      variant: 'filled'
+    },
     'Approved': {
       color: 'success',
       icon: <ApprovedIcon />,
+      variant: 'filled'
+    },
+    'SUBMITTED': {
+      color: 'warning', 
+      icon: <PendingIcon />,
       variant: 'filled'
     },
     'Waiting Approval': {
@@ -31,10 +41,20 @@ const StatusBadge = ({ status, size = 'medium' }) => {
       icon: <PendingIcon />,
       variant: 'filled'
     },
+    'REJECTED': {
+      color: 'error',
+      icon: <RejectedIcon />,
+      variant: 'filled'
+    },
     'Rejected': {
       color: 'error',
       icon: <RejectedIcon />,
       variant: 'filled'
+    },
+    'DRAFT': {
+      color: 'default',
+      icon: <DraftIcon />,
+      variant: 'outlined'
     },
     'Draft': {
       color: 'default',

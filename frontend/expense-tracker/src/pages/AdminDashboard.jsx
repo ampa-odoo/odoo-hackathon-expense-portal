@@ -12,7 +12,7 @@ import {
   Toolbar
 } from '@mui/material';
 import { 
-  People, 
+  People,
   Receipt, 
   TrendingUp, 
   CheckCircle 

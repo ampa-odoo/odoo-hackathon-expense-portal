@@ -8,8 +8,10 @@ import { useAuth } from './hooks/useAuth';
 // Pages
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import SetPasswordPage from './pages/SetPasswordPage';
 import AdminDashboard from './pages/AdminDashboard';
 import ManagerDashboard from './pages/manager/Dashboard';
+import ExpenseApprovals from './pages/manager/ExpenseApprovals';
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
 import UnauthorizedPage from './pages/UnauthorizedPage';
 
@@ -36,10 +38,13 @@ const RoleBasedRedirect = () => {
   }
   
   switch (user?.role) {
+    case 'ADMIN':
     case 'admin':
       return <Navigate to="/admin/dashboard" replace />;
+    case 'MANAGER':
     case 'manager':
-      return <Navigate to="/manager/dashboard" replace />;
+      return <Navigate to="/manager/approvals" replace />;
+    case 'EMPLOYEE':
     case 'employee':
       return <Navigate to="/employee/dashboard" replace />;
     default:
@@ -58,6 +63,7 @@ function App() {
               {/* Public routes */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
+              <Route path="/set-password" element={<SetPasswordPage />} />
               <Route path="/unauthorized" element={<UnauthorizedPage />} />
               
               {/* Default route - redirects based on role */}
@@ -79,6 +85,14 @@ function App() {
                 element={
                   <ProtectedRoute requiredRole="manager">
                     <ManagerDashboard />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/manager/approvals" 
+                element={
+                  <ProtectedRoute requiredRole="manager">
+                    <ExpenseApprovals />
                   </ProtectedRoute>
                 } 
               />

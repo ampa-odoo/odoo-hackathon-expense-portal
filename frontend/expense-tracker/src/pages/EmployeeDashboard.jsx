@@ -16,7 +16,13 @@ import {
   Receipt, 
   Add, 
   CheckCircle, 
-  Schedule 
+  Schedule,
+  Edit as EditIcon,
+  Delete as DeleteIcon,
+  Send as SendIcon,  // ADD THIS LINE
+  Description as DescriptionIcon,
+  KeyboardArrowUp as ArrowUpIcon,
+  KeyboardArrowDown as ArrowDownIcon 
 } from '@mui/icons-material';
 
 const EmployeeDashboard = () => {

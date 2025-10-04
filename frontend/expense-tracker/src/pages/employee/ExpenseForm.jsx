@@ -35,6 +35,7 @@ const ExpenseForm = ({
     category: '',
     amount: '',
     date: '',
+    paidBy: 'Cash',
     description: ''
   });
 
@@ -45,11 +46,12 @@ const ExpenseForm = ({
   useEffect(() => {
     if (initialData) {
       setFormData({
-        title: initialData.title || '',
+        title: initialData.description || initialData.title || '',
         category: initialData.category || '',
         amount: initialData.amount?.toString() || '',
         date: initialData.date || '',
-        description: initialData.description || ''
+        paidBy: initialData.paidBy || 'Cash',
+        description: initialData.remarks || initialData.description || ''
       });
     }
   }, [initialData]);
@@ -111,11 +113,14 @@ const ExpenseForm = ({
       }
     }
 
-    // Description validation
-    if (!formData.description.trim()) {
-      newErrors.description = 'Description is required';
-    } else if (formData.description.trim().length < 10) {
-      newErrors.description = 'Description must be at least 10 characters';
+    // PaidBy validation
+    if (!formData.paidBy) {
+      newErrors.paidBy = 'Payment method is required';
+    }
+
+    // Description validation (optional, so reduced requirements)
+    if (formData.description.trim() && formData.description.trim().length < 3) {
+      newErrors.description = 'Description must be at least 3 characters if provided';
     }
 
     setErrors(newErrors);
@@ -135,11 +140,14 @@ const ExpenseForm = ({
     try {
       const amount = parseFloat(formData.amount);
       
+      // Map frontend fields to backend fields
       const expenseData = {
-        ...formData,
-        amount,
-        title: formData.title.trim(),
-        description: formData.description.trim()
+        description: formData.title.trim(),  // Frontend 'title' → Backend 'description'
+        category: formData.category,
+        date: formData.date,
+        paidBy: formData.paidBy,
+        remarks: formData.description.trim() || null,  // Frontend 'description' → Backend 'remarks'
+        amount
       };
 
       if (isEditMode && initialData) {
@@ -150,12 +158,7 @@ const ExpenseForm = ({
         });
       } else {
         // Create new expense
-        const newExpense = {
-          id: generateExpenseId(),
-          ...expenseData,
-          status: determineStatus(amount)
-        };
-        await onSubmit(newExpense);
+        await onSubmit(expenseData);
       }
     } catch (error) {
       console.error('Error submitting expense:', error);
@@ -220,8 +223,8 @@ const ExpenseForm = ({
           />
         </Grid>
 
-        {/* Date Field */}
-        <Grid item xs={12}>
+        {/* Date and Paid By Row */}
+        <Grid item xs={12} md={6}>
           <TextField
             fullWidth
             type="date"
@@ -236,20 +239,38 @@ const ExpenseForm = ({
           />
         </Grid>
 
-        {/* Description Field */}
+        <Grid item xs={12} md={6}>
+          <TextField
+            fullWidth
+            select
+            label="Paid By"
+            value={formData.paidBy}
+            onChange={(e) => handleInputChange('paidBy', e.target.value)}
+            error={!!errors.paidBy}
+            helperText={errors.paidBy}
+            required
+          >
+            <MenuItem value="Cash">Cash</MenuItem>
+            <MenuItem value="Company Card">Company Card</MenuItem>
+            <MenuItem value="Personal Card">Personal Card</MenuItem>
+            <MenuItem value="Bank Transfer">Bank Transfer</MenuItem>
+            <MenuItem value="Other">Other</MenuItem>
+          </TextField>
+        </Grid>
+
+        {/* Remarks Field (Optional) */}
         <Grid item xs={12}>
           <TextField
             fullWidth
             multiline
-            rows={4}
-            label="Description"
+            rows={3}
+            label="Additional Notes (Optional)"
             value={formData.description}
             onChange={(e) => handleInputChange('description', e.target.value)}
             error={!!errors.description}
             helperText={errors.description || `${formData.description.length}/500 characters`}
-            placeholder="Provide details about this expense..."
+            placeholder="Add any additional details or remarks..."
             inputProps={{ maxLength: 500 }}
-            required
           />
         </Grid>
 

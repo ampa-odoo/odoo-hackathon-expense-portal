@@ -103,7 +103,6 @@ const MultiLevelFlow = ({ expense, onCommentClick, compact = false }) => {
                   <ListItemAvatar>
                     <Avatar sx={{ 
                       bgcolor: getStatusColor(approver.status) + '.light',
-                      width: 32,
                       height: 32
                     }}>
                       {getStatusIcon(approver.status)}
@@ -112,7 +111,7 @@ const MultiLevelFlow = ({ expense, onCommentClick, compact = false }) => {
                   <ListItemText
                     primary={
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body2" fontWeight="medium">
+                        <Typography variant="body2" fontWeight="medium" component="div">
                           {approver.name}
                         </Typography>
                         <Chip 
@@ -124,17 +123,18 @@ const MultiLevelFlow = ({ expense, onCommentClick, compact = false }) => {
                       </Box>
                     }
                     secondary={
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography variant="caption" color="text.secondary" component="div">
                         {approver.status}
                         {approver.timestamp && ` • ${new Date(approver.timestamp).toLocaleDateString()}`}
                       </Typography>
                     }
+                    primaryTypographyProps={{ component: 'div' }}
+                    secondaryTypographyProps={{ component: 'div' }}
                   />
                   {approver.comment && (
                     <Tooltip title="View comment">
                       <IconButton 
                         size="small"
-                        onClick={() => onCommentClick && onCommentClick(approver)}
                       >
                         <CommentIcon fontSize="small" />
                       </IconButton>
