@@ -1,0 +1,174 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum ExpenseStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id                 String   @id @default(uuid())
+  name               String
+  email              String   @unique
+  passwordHash       String?
+  passwordResetToken String?  @unique
+  role               UserRole @default(EMPLOYEE)
+  companyId          String
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  company            Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  managedEmployees   ManagerRelationship[] @relation("ManagedEmployees")
+  managers           ManagerRelationship[] @relation("EmployeeManagers")
+  approvalUsers      ApprovalUser[]
+  expenses           Expense[]
+  expenseHistoryActions ExpenseHistory[]
+  expenseApprovals   ExpenseApproval[]
+
+  @@map("users")
+}
+
+model Company {
+  id        String   @id @default(uuid())
+  name      String
+  country   String
+  currency  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users                 User[]
+  managerRelationships  ManagerRelationship[]
+  approvalRules         ApprovalRule[]
+  expenses              Expense[]
+
+  @@map("companies")
+}
+
+model ManagerRelationship {
+  id         String   @id @default(uuid())
+  employeeId String
+  managerId  String
+  companyId  String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  employee   User     @relation("EmployeeManagers", fields: [employeeId], references: [id], onDelete: Cascade)
+  manager    User     @relation("ManagedEmployees", fields: [managerId], references: [id], onDelete: Cascade)
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, managerId])
+  @@map("manager_relationships")
+}
+
+model ApprovalRule {
+  id                    String   @id @default(uuid())
+  companyId             String
+  description           String
+  isManagerApprover     Boolean  @default(false)
+  minApprovalPercentage Int      @default(100)
+  isSequential          Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  company               Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  approvers             ApprovalUser[]
+
+  @@map("approval_rules")
+}
+
+model ApprovalUser {
+  id             String   @id @default(uuid())
+  approvalRuleId String
+  userId         String
+  isRequired     Boolean  @default(false)
+  canAutoApprove Boolean  @default(false)
+  sequenceOrder  Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  approvalRule   ApprovalRule @relation(fields: [approvalRuleId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([approvalRuleId, userId])
+  @@map("approval_users")
+}
+
+model Expense {
+  id          String        @id @default(uuid())
+  employeeId  String
+  companyId   String
+  description String
+  category    String
+  date        DateTime
+  paidBy      String
+  remarks     String?
+  amount      Decimal       @db.Decimal(10, 2)
+  currency    String
+  status      ExpenseStatus @default(DRAFT)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  employee    User              @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  history     ExpenseHistory[]
+  approvals   ExpenseApproval[]
+
+  @@map("expenses")
+}
+
+model ExpenseHistory {
+  id        String   @id @default(uuid())
+  expenseId String
+  action    String
+  comments  String?
+  actorId   String
+  createdAt DateTime @default(now())
+
+  expense   Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  actor     User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@map("expense_history")
+}
+
+model ExpenseApproval {
+  id             String         @id @default(uuid())
+  expenseId      String
+  approverId     String
+  status         ApprovalStatus @default(PENDING)
+  comments       String?
+  sequenceOrder  Int            @default(0)
+  isRequired     Boolean        @default(false)
+  canAutoApprove Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  expense        Expense        @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  approver       User           @relation(fields: [approverId], references: [id], onDelete: Cascade)
+
+  @@unique([expenseId, approverId])
+  @@map("expense_approvals")
+}
