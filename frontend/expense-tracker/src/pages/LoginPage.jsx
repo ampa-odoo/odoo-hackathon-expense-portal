@@ -35,11 +35,11 @@ import { useNavigate } from 'react-router-dom';
 const LoginPage = () => {
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    role: 'employee'
+    password: ''
   });
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -55,12 +55,16 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     
-    const result = await login(formData.email, formData.password, formData.role);
+    const result = await login(formData.email, formData.password);
+    
+    setLoading(false);
     
     if (result.success) {
-      // Redirect based on role
-      switch (formData.role) {
+      // Redirect based on role from backend
+      const userRole = result.user.role;
+      switch (userRole) {
         case 'admin':
           navigate('/admin/dashboard');
           break;
@@ -119,7 +123,7 @@ const LoginPage = () => {
           borderRadius: 2,
           overflow: 'hidden'
         }}
-        onClick={() => handleLogin(email, 'demo', role)}
+        onClick={() => handleDemoLogin(email, 'demo')}
       >
         <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -143,10 +147,15 @@ const LoginPage = () => {
     ));
   };
 
-  const handleLogin = async (email, password, role) => {
-    const result = await login(email, password, role);
+  const handleDemoLogin = async (email, password) => {
+    setError('');
+    setLoading(true);
+    const result = await login(email, password);
+    setLoading(false);
+    
     if (result.success) {
-      switch (role) {
+      const userRole = result.user.role;
+      switch (userRole) {
         case 'admin':
           navigate('/admin/dashboard');
           break;
@@ -156,6 +165,8 @@ const LoginPage = () => {
         default:
           navigate('/employee/dashboard');
       }
+    } else {
+      setError(result.error);
     }
   };
 
@@ -341,30 +352,14 @@ const LoginPage = () => {
                     },
                   }}
                 />
-                <FormControl fullWidth margin="normal" sx={{ mb: 3 }}>
-                  <InputLabel id="role-label">Role</InputLabel>
-                  <Select
-                    labelId="role-label"
-                    name="role"
-                    value={formData.role}
-                    label="Role"
-                    onChange={handleChange}
-                    sx={{
-                      borderRadius: 2,
-                    }}
-                  >
-                    <MenuItem value="employee">Employee</MenuItem>
-                    <MenuItem value="manager">Manager</MenuItem>
-                    <MenuItem value="admin">Admin</MenuItem>
-                  </Select>
-                </FormControl>
                 
                 <Button
                   type="submit"
                   fullWidth
                   variant="contained"
                   size="large"
-                  sx={{ 
+                  disabled={loading}
+                  sx={{
                     mt: 1, 
                     mb: 3,
                     borderRadius: 2,
@@ -379,7 +374,7 @@ const LoginPage = () => {
                     transition: 'all 0.2s ease-in-out'
                   }}
                 >
-                  Sign In
+                  {loading ? 'Signing in...' : 'Sign In'}
                 </Button>
 
                 <Box sx={{ textAlign: 'center', mt: 2 }}>

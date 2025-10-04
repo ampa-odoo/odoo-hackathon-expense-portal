@@ -65,20 +65,19 @@ It simplifies employee expense submission, approval sequences, and company-wide 
 ## 1. Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/ecofinds.git
-cd ecofinds
+git clone https://github.com/Nevil1234/odoo-hackathon-expense-portal.git
+cd odoo-hackathon-expense-portal
 ```
 
 ##  2. Install backend dependencies
 ```bash
-cd backend
+cd Backend
 npm install
 ```
 
 ## 3. Install frontend dependencies
 ```bash
-
-cd ../frontend
+cd ../Frontend
 npm install
 ```
 
@@ -86,48 +85,82 @@ npm install
 
 ### Backend (.env)
 
-#### (Create a .env file in the backend folder with the following content)
+#### (Create a .env file in the Backend folder with the following content)
 ```bash
+DATABASE_URL="postgresql://username:password@localhost:5432/expense_db?schema=public"
+JWT_SECRET=your_super_secret_jwt_key_here
+JWT_EXPIRES_IN=7d
+PORT=5000
 
-DATABASE_URL=your_postgresql_connection_string
-JWT_SECRET=your_jwt_secret
-PORT=3001
+# Email Configuration (for password reset and notifications)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your_email@gmail.com
+SMTP_PASS=your_app_password
+EMAIL_FROM=noreply@expensemanager.com
+
+# Frontend URL (for password reset links)
+FRONTEND_URL=http://localhost:3000
 ```
 
-### Frontend (app.config.js)
-#### (Edit app.config.js in the frontend folder as follows)
+### Frontend (.env)
+#### (Create a .env file in the Frontend folder with the following content)
 ```bash
-
-export default {
-  expo: {
-    extra: {
-      apiUrl: process.env.API_URL || "http://localhost:3001",
-    },
-  },
-};
+REACT_APP_API_URL=http://localhost:5000
+REACT_APP_API_BASE_URL=http://localhost:5000/api
 ```
 
-## 5. Initialize database
+## 5. Initialize database (Prisma)
 ```bash
+cd Backend
 
-cd backend
-npx sequelize-cli db:migrate
+# Generate Prisma Client
+npx prisma generate
+
+# Run database migrations
+npx prisma migrate dev --name init
+
+# (Optional) Open Prisma Studio to view database
+npx prisma studio
 ```
 
 ## 6. Start development servers
 
 ### Backend
 ```bash
-
-cd backend
+cd Backend
 npm run dev
+# Server will start at http://localhost:5000
 ```
 
 ### Frontend
 ```bash
-
-cd frontend
+cd Frontend
 npm start
+# App will open at http://localhost:3000
+```
+
+## 7. Test the API (Optional)
+
+The backend includes PowerShell test scripts:
+
+```powershell
+cd Backend
+
+# Test authentication
+.\test-auth.ps1
+
+# Test admin user management
+.\test-admin.ps1
+
+# Test expenses
+.\test-expenses.ps1
+
+# Test approval rules
+.\test-approval-rules.ps1
+
+# Test complete workflow
+.\test-approval-workflow.ps1
 ```
 
 # 🏗️ Architecture

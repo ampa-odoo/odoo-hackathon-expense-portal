@@ -5,19 +5,12 @@ import {
   Button, 
   Box, 
   Typography,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Alert,
   Container,
   Grid,
   Avatar,
   IconButton,
-  InputAdornment,
-  Stepper,
-  Step,
-  StepLabel
+  InputAdornment
 } from '@mui/material';
 import { 
   AccountBalance as ExpenseIcon,
@@ -30,23 +23,24 @@ import {
   ArrowBack
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 
 const SignupPage = () => {
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
+    name: '',
     email: '',
     password: '',
     confirmPassword: '',
-    company: '',
-    role: 'employee',
-    department: ''
+    country: '',
+    companyName: ''
   });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { signup } = useAuth();
 
   const handleChange = (e) => {
     setFormData({
@@ -74,18 +68,32 @@ const SignupPage = () => {
       return;
     }
 
-    try {
-      // Mock signup - replace with actual API call
-      console.log('Signup data:', formData);
-      setSuccess('Account created successfully! Redirecting to login...');
-      
-      // Redirect to login after 2 seconds
+    if (!formData.name || !formData.email || !formData.companyName || !formData.country) {
+      setError('Please fill in all required fields');
+      return;
+    }
+
+    setLoading(true);
+    const result = await signup(formData);
+    setLoading(false);
+
+    if (result.success) {
+      setSuccess('Account created successfully! Redirecting...');
       setTimeout(() => {
-        navigate('/login');
-      }, 2000);
-      
-    } catch {
-      setError('Failed to create account. Please try again.');
+        const userRole = result.user.role;
+        switch (userRole) {
+          case 'admin':
+            navigate('/admin/dashboard');
+            break;
+          case 'manager':
+            navigate('/manager/dashboard');
+            break;
+          default:
+            navigate('/employee/dashboard');
+        }
+      }, 1500);
+    } else {
+      setError(result.error || 'Failed to create account. Please try again.');
     }
   };
 
@@ -242,45 +250,27 @@ const SignupPage = () => {
               )}
               
               <Box component="form" onSubmit={handleSubmit} sx={{ flexGrow: 1 }}>
-                <Grid container spacing={2}>
-                  <Grid item xs={6}>
-                    <TextField
-                      fullWidth
-                      label="First Name"
-                      name="firstName"
-                      value={formData.firstName}
-                      onChange={handleChange}
-                      required
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <PersonIcon color="action" />
-                          </InputAdornment>
-                        ),
-                      }}
-                      sx={{
-                        '& .MuiOutlinedInput-root': {
-                          borderRadius: 2,
-                        },
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={6}>
-                    <TextField
-                      fullWidth
-                      label="Last Name"
-                      name="lastName"
-                      value={formData.lastName}
-                      onChange={handleChange}
-                      required
-                      sx={{
-                        '& .MuiOutlinedInput-root': {
-                          borderRadius: 2,
-                        },
-                      }}
-                    />
-                  </Grid>
-                </Grid>
+                <TextField
+                  fullWidth
+                  label="Full Name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <PersonIcon color="action" />
+                      </InputAdornment>
+                    ),
+                  }}
+                  sx={{
+                    mb: 2,
+                    '& .MuiOutlinedInput-root': {
+                      borderRadius: 2,
+                    },
+                  }}
+                />
 
                 <TextField
                   fullWidth
@@ -309,8 +299,8 @@ const SignupPage = () => {
                 <TextField
                   fullWidth
                   label="Company Name"
-                  name="company"
-                  value={formData.company}
+                  name="companyName"
+                  value={formData.companyName}
                   onChange={handleChange}
                   margin="normal"
                   required
@@ -331,11 +321,12 @@ const SignupPage = () => {
 
                 <TextField
                   fullWidth
-                  label="Department"
-                  name="department"
-                  value={formData.department}
+                  label="Country"
+                  name="country"
+                  value={formData.country}
                   onChange={handleChange}
                   margin="normal"
+                  required
                   sx={{
                     mb: 2,
                     '& .MuiOutlinedInput-root': {
@@ -343,24 +334,6 @@ const SignupPage = () => {
                     },
                   }}
                 />
-
-                <FormControl fullWidth margin="normal" sx={{ mb: 2 }}>
-                  <InputLabel id="role-label">Role</InputLabel>
-                  <Select
-                    labelId="role-label"
-                    name="role"
-                    value={formData.role}
-                    label="Role"
-                    onChange={handleChange}
-                    sx={{
-                      borderRadius: 2,
-                    }}
-                  >
-                    <MenuItem value="employee">Employee</MenuItem>
-                    <MenuItem value="manager">Manager</MenuItem>
-                    <MenuItem value="admin">Admin</MenuItem>
-                  </Select>
-                </FormControl>
 
                 <TextField
                   fullWidth
@@ -439,6 +412,7 @@ const SignupPage = () => {
                   fullWidth
                   variant="contained"
                   size="large"
+                  disabled={loading}
                   sx={{ 
                     mt: 1, 
                     mb: 2,
@@ -454,7 +428,7 @@ const SignupPage = () => {
                     transition: 'all 0.2s ease-in-out'
                   }}
                 >
-                  Create Account
+                  {loading ? 'Creating Account...' : 'Create Account'}
                 </Button>
 
                 <Box sx={{ textAlign: 'center', mt: 2 }}>
