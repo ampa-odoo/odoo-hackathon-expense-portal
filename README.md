@@ -5,6 +5,18 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15.0-336791.svg)
 ![Hosted on Railway](https://img.shields.io/badge/Hosted%20on-Railway-0B0D0E.svg)
 
+---
+
+# 🏷️ Project Info
+
+- **Team Name:** [Your Team Name]  
+- **Team Members:** Nevil Sequeira, Harsh Jingar, Raj Patel, Shrey Shukla  
+- **Problem Statement:** Expense Management System 
+- **Reviewer Name:** Aman Patel |  | [@ampa-odoo](https://github.com/ampa-odoo) |
+- **Video Presentation Link:** [Add your sharable video link here]  
+
+---
+
 A role-based Expense Management Platform designed for companies to manage users, roles, expenses, and approval workflows.
 It simplifies employee expense submission, approval sequences, and company-wide expense tracking.
 ---
