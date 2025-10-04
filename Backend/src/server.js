@@ -1,6 +1,6 @@
 const app = require('./app');
 const prisma = require('./config/database');
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3001;
 
 // Database connection check
 async function connectDatabase() {
